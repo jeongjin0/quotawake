@@ -53,5 +53,11 @@ final class AccountWorkspaceTests: XCTestCase {
         XCTAssertFalse(try context.doctor().ready)
         _ = try GatewayClient(paths: paths, transport: { _ in ManagementHTTPResult(status: 200, data: Data(#"{"files":[]}"#.utf8)) }).refresh(source)
         XCTAssertTrue(try context.doctor().ready)
+        let pool = GatewaySource(id: "pool", kind: .opencodex, endpoint: "http://127.0.0.1:9234", keyFile: key.path)
+        try GatewaySourceStore(paths: paths).add(pool)
+        _ = try GatewayClient(paths: paths, transport: { _ in ManagementHTTPResult(status: 200, data: Data(#"{"schema":"ocx.quota-pool/1","providers":[{"accounts":[{"provider":"openai","accountRef":"opaque","state":"available","windows":[{"kind":"weekly","usedPercent":50,"source":"measured","observedAt":"2020-01-01T00:00:00Z"}]}]}]}"#.utf8)) }).refresh(pool)
+        let row = try XCTUnwrap(context.accounts().first { $0.source == "pool" })
+        XCTAssertTrue(row.stale, "a fresh HTTP response cannot make old provider quota evidence fresh")
+        XCTAssertTrue(row.reason.contains("Source responded"))
     }
 }

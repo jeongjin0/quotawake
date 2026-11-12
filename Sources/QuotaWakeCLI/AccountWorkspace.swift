@@ -39,16 +39,18 @@ extension QuotaWakeCLIContext {
                     mode: "observe-only", state: "unknown", observedAt: nil, stale: true, reason: "Not observed. Run source refresh \(source.id).", windows: []))
                 continue
             }
-            let stale = cached.state != "observed" || cached.observedAt.map { now().timeIntervalSince($0) > 600 } ?? true
+            let connectionStale = cached.state != "observed" || cached.observedAt.map { now().timeIntervalSince($0) > 600 } ?? true
             for account in cached.accounts {
                 let view = account.view
+                let quotaStale = view.windows.contains { window in window.observedAt.map { now().timeIntervalSince($0) > 600 } ?? true }
+                let stale = connectionStale || quotaStale
                 rows.append(AccountRow(id: "\(source.id)/\(view.id)", provider: view.provider, source: source.id, executionOwner: view.executionOwner,
                     mode: view.automationStatus, state: stale ? "stale" : view.state, observedAt: cached.observedAt, stale: stale,
-                    reason: stale ? "Last observation retained; source unavailable or older than 10 minutes." : (source.kind == .opencodex ? "OpenCodex owns activation. Its automation setting is not reported by this endpoint." : "Observe only. Explicit verification uses quota; a successful request does not confirm a new window."), windows: view.windows))
+                    reason: connectionStale ? "Last observation retained; source unavailable or older than 10 minutes." : quotaStale ? "Source responded, but some quota evidence has no observation time or is older than 10 minutes. Last values retained." : (source.kind == .opencodex ? "OpenCodex owns activation. Its automation setting is not reported by this endpoint." : "Observe only. Explicit verification uses quota; a successful request does not confirm a new window."), windows: view.windows))
             }
             if cached.accounts.isEmpty {
                 rows.append(AccountRow(id: "\(source.id)/empty", provider: "unknown", source: source.id, executionOwner: source.kind.rawValue, mode: "observe-only",
-                    state: stale ? "unavailable" : "empty", observedAt: cached.observedAt, stale: stale, reason: cached.error ?? "Source reports no accounts.", windows: []))
+                    state: connectionStale ? "unavailable" : "empty", observedAt: cached.observedAt, stale: connectionStale, reason: cached.error ?? "Source reports no accounts.", windows: []))
             }
         }
         return rows
@@ -120,6 +122,7 @@ func printAccounts(_ rows: [AccountRow]) {
             let percent = window.usedPercent.map { String(format: "%.1f%%", $0) } ?? "unknown"
             let reset = window.resetAt.map { ISO8601DateFormatter().string(from: $0) } ?? "unknown"
             print("  \(terminalText(window.kind)): used \(percent), reset \(reset), \(window.source)")
+            print("    Evidence observed: \(window.observedAt.map { ISO8601DateFormatter().string(from: $0) } ?? "unknown")")
         }
     }
     print("Identity across separate tools is unknown. Keep one automatic owner per physical account.")
