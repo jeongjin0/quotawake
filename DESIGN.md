@@ -16,3 +16,11 @@ execution policy, then understand why it is running or waiting.
 
 The website keeps the warm nocturne brand and explains CLI installation. Review
 HTML compares baseline and implemented flows with clearly labelled fixture data.
+
+## Account sources and terminal flows
+
+See [ACCOUNTS.md](docs/ACCOUNTS.md) for the implemented profile, local gateway, ownership,
+interactive setup and terminal dashboard contracts. Profiles and gateway sources
+are separate namespaces; only official CLI contexts participate in QuotaWake
+automatic readiness. Gateway adapters perform passive management reads and an
+explicit, usage-acknowledged CLIProxy verification.

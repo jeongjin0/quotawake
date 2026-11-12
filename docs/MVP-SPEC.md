@@ -57,3 +57,11 @@ Current source preview installs from a user-verified local build. CLI archives
 remain gated by native build, clean-runtime, checksums and platform trust
 verification. There is no new app/DMG acquisition flow or remote-code installer.
 Packaging does not publish. Existing 0.0.1 DMG remains historical.
+
+## Account sources and terminal flows
+
+See [ACCOUNTS.md](ACCOUNTS.md) for the implemented profile, local gateway, ownership,
+interactive setup and terminal dashboard contracts. Profiles and gateway sources
+are separate namespaces; only official CLI contexts participate in QuotaWake
+automatic readiness. Gateway adapters perform passive management reads and an
+explicit, usage-acknowledged CLIProxy verification.

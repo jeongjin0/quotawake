@@ -7,13 +7,17 @@ public struct QuotaWakeCommand: ParsableCommand {
     public static let configuration = CommandConfiguration(
         commandName: "quotawake",
         abstract: "Reset-aware session readiness for Claude Code and Codex.",
-        discussion: "QuotaWake observes local usage-window signals and invokes only installed official CLIs. It does not call provider HTTP APIs.",
+        discussion: "QuotaWake observes official CLI contexts and explicitly configured local management sources. It does not call provider HTTP APIs directly.",
         version: QuotaWakeCore.currentVersion,
         subcommands: [
             Install.self,
             Upgrade.self,
             Rollback.self,
             Uninstall.self,
+            Accounts.self,
+            Profile.self,
+            Source.self,
+            TUI.self,
             Setup.self,
             Doctor.self,
             Status.self,
@@ -47,6 +51,9 @@ public struct Setup: ParsableCommand {
     @Flag(help: "Enable automatic readiness; service installation is still a separate step.")
     var enableBackground = false
 
+    @Flag(help: "Review account selection interactively before saving. EOF cancels.")
+    var interactive = false
+
     @Flag(help: "Print machine-readable JSON.")
     var json = false
 
@@ -54,6 +61,11 @@ public struct Setup: ParsableCommand {
 
     public func run() throws {
         let context = QuotaWakeCLIContext()
+        if interactive {
+            guard !json, providers == nil, !enableBackground else { throw ValidationError("--interactive cannot be combined with --json, --providers or --enable-background") }
+            try interactiveSetup(context, claudePath: claudePath, codexPath: codexPath)
+            return
+        }
         let selected = try providers.map { try parseProviderSet($0, context: context) }
         let snapshot = try context.setup(
             providers: selected,
@@ -214,13 +226,11 @@ public struct Daemon: ParsableCommand {
         try lease.acquire()
         defer { lease.release() }
 
-        let poller = context.makePoller()
         repeat {
             guard !PlatformServiceManager.legacyAppRunning(paths: context.paths) else {
                 throw QuotaWakeCLIError.invalidConfiguration("legacy Mac app is running; stop one scheduler before continuing")
             }
-            try poller.tick()
-            try poller.observeIfStale(maxAgeSeconds: 55)
+            try context.daemonPass()
             if !once {
                 Thread.sleep(forTimeInterval: TimeInterval(interval))
             }

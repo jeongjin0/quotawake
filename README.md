@@ -78,6 +78,22 @@ Provider processes run as your user, in an owned working directory; Codex uses
 its read-only sandbox. API-billing/gateway environment variables are scrubbed
 for official-CLI execution. Provider CLIs can make network requests.
 
+## Accounts and connected tools
+
+```sh
+quotawake setup --interactive
+quotawake profile add work --tool claude --config-dir "$HOME/.claude-work"
+quotawake profile observe work
+quotawake accounts
+quotawake tui
+```
+
+Profiles default to observation only and isolate usage state, logs and CLI homes.
+OpenCodex connections observe the existing pool and delegate activation to it.
+CLIProxy connections observe metadata; inference verification requires an explicit
+usage acknowledgement. Unknown quotas stay unknown. See [account/source guide](docs/ACCOUNTS.md)
+for management-key references, ownership, save/cancel and recovery flows.
+
 ## Update and recover
 
 Build the reviewed new revision, then explicitly replace your installed CLI:

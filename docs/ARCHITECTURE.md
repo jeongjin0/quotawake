@@ -29,3 +29,11 @@ Old settings schema/paused state is preserved. No provider token belongs here.
 See [product scope](MVP-SPEC.md), [migration](MIGRATION.md), [development](../DEVELOPMENT.md)
 and [release gates](../RELEASE.md). Profiles/connectors add account namespaces
 and source-owned execution as described in the task's integration documentation.
+
+## Account sources and terminal flows
+
+See [ACCOUNTS.md](ACCOUNTS.md) for the implemented profile, local gateway, ownership,
+interactive setup and terminal dashboard contracts. Profiles and gateway sources
+are separate namespaces; only official CLI contexts participate in QuotaWake
+automatic readiness. Gateway adapters perform passive management reads and an
+explicit, usage-acknowledged CLIProxy verification.

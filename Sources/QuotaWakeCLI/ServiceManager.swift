@@ -104,6 +104,10 @@ public struct PlatformServiceManager {
         }
         try paths.createDirectories()
         try fileManager.createDirectory(at: definitionURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let previousDefinition = try? Data(contentsOf: definitionURL)
+        let previousState = try status().state
+        guard previousState != .unknown else { throw QuotaWakeCLIError.invalidConfiguration("service state is unknown; resolve it before registration") }
+        do {
         switch platform {
         case .macOS:
             let payload: [String: Any] = [
@@ -137,7 +141,21 @@ public struct PlatformServiceManager {
         case .windows:
             throw QuotaWakeCLIError.serviceCommandFailed("Windows service installation is a preview and is not supported by this CLI lifecycle yet")
         }
-        return try status()
+        return try waitForRunning()
+        } catch {
+            if let previousDefinition { try previousDefinition.write(to: definitionURL, options: .atomic) }
+            else if fileManager.fileExists(atPath: definitionURL.path) { try fileManager.removeItem(at: definitionURL) }
+            if previousState == .running {
+                switch platform {
+                case .macOS:
+                    _ = try? commandRunner("/bin/launchctl", ["bootout", domain, definitionURL.path])
+                    _ = try? commandRunner("/bin/launchctl", ["bootstrap", domain, definitionURL.path])
+                case .linux: _ = try? commandRunner("/usr/bin/systemctl", ["--user", "daemon-reload"])
+                case .windows: break
+                }
+            }
+            throw error
+        }
     }
 
     public func start() throws -> BackgroundServiceSnapshot {
@@ -150,7 +168,21 @@ public struct PlatformServiceManager {
         case .linux: try requireSuccess(commandRunner("/usr/bin/systemctl", ["--user", "start", definitionURL.lastPathComponent]))
         case .windows: throw QuotaWakeCLIError.unsupportedServicePlatform
         }
-        return try status()
+        return try waitForRunning()
+    }
+
+    private func waitForRunning() throws -> BackgroundServiceSnapshot {
+        let deadline = Date().addingTimeInterval(4)
+        var firstRunning: Date?
+        repeat {
+            let snapshot = try status()
+            if snapshot.state == .running {
+                if let firstRunning, Date().timeIntervalSince(firstRunning) >= 1 { return snapshot }
+                if firstRunning == nil { firstRunning = Date() }
+            } else { firstRunning = nil }
+            Thread.sleep(forTimeInterval: 0.1)
+        } while Date() < deadline
+        throw QuotaWakeCLIError.serviceCommandFailed("daemon did not remain running; inspect local daemon logs before retrying")
     }
 
     public func stop() throws -> BackgroundServiceSnapshot {
@@ -208,6 +240,9 @@ public struct PlatformServiceManager {
     }
 
     private func validateExecutable() throws {
+        guard !executableURL.path.contains(where: { $0.isNewline }), !paths.applicationSupportDirectory.path.contains(where: { $0.isNewline }) else {
+            throw QuotaWakeCLIError.invalidConfiguration("service executable and state paths cannot contain newlines")
+        }
         let parts = executableURL.pathComponents
         let transient = parts.contains(".build") || parts.contains("Downloads") || executableURL.path.hasPrefix("/private/tmp/")
             || executableURL.path.hasPrefix("/tmp/") || executableURL.path.hasPrefix("/private/var/folders/")

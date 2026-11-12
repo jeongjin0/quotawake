@@ -89,13 +89,15 @@ public struct QuotaWakeCLIContext {
     public let now: () -> Date
     public let serviceStatus: () throws -> BackgroundServiceSnapshot
     public let activityStatus: () -> ActivityGateResult
+    public let executionEnvironment: [String: String]
 
     public init(
         paths: QuotaWakePaths = QuotaWakePaths(),
         detector: CLIPathDetector = CLIPathDetector(),
         now: @escaping () -> Date = Date.init,
         serviceStatus: (() throws -> BackgroundServiceSnapshot)? = nil,
-        activityStatus: @escaping () -> ActivityGateResult = { ActivityGate().evaluate() }
+        activityStatus: @escaping () -> ActivityGateResult = { ActivityGate().evaluate() },
+        executionEnvironment: [String: String] = [:]
     ) {
         self.paths = paths
         self.settingsStore = SettingsStore(paths: paths)
@@ -105,6 +107,7 @@ public struct QuotaWakeCLIContext {
         self.now = now
         self.serviceStatus = serviceStatus ?? { try PlatformServiceManager(paths: paths).status() }
         self.activityStatus = activityStatus
+        self.executionEnvironment = ["CLAUDE_CONFIG_DIR": ProfileStore.defaultDirectory(.claude), "CODEX_HOME": ProfileStore.defaultDirectory(.codex)].merging(executionEnvironment) { _, value in value }
     }
 
     public func parseProvider(_ raw: String?) throws -> ToolKind? {
@@ -123,6 +126,9 @@ public struct QuotaWakeCLIContext {
         codexPath: String? = nil,
         enableBackground: Bool = false
     ) throws -> QuotaWakeStatusSnapshot {
+        let lock = ProcessFileLock(file: paths.applicationSupportDirectory.appendingPathComponent("profiles.lock"))
+        guard try lock.acquire() else { throw AccountConfigurationError.invalid("profile operation is busy; retry setup") }
+        defer { lock.release() }
         var settings = try settingsStore.load()
         if let claudePath {
             settings.tools.claude.manualPath = claudePath
@@ -132,8 +138,13 @@ public struct QuotaWakeCLIContext {
         }
 
         let requested = providers ?? Set(ToolKind.allCases)
+        let profiles = try ProfileStore(paths: paths).load()
         var detectedCount = 0
         for tool in ToolKind.allCases {
+            if profiles.contains(where: { $0.tool == tool && $0.configDirectory == ProfileStore.defaultDirectory(tool) }) {
+                settings.tools[tool].enabled = false
+                continue
+            }
             guard requested.contains(tool) else {
                 settings.tools[tool].enabled = false
                 continue
@@ -148,7 +159,9 @@ public struct QuotaWakeCLIContext {
                 settings.tools[tool].enabled = false
             }
         }
-        guard detectedCount > 0 else {
+        let hasProfiles = !(try ProfileStore(paths: paths).load()).isEmpty
+        let hasSources = !(try GatewaySourceStore(paths: paths).load()).isEmpty
+        guard detectedCount > 0 || hasProfiles || hasSources else {
             throw QuotaWakeCLIError.noProviderDetected
         }
 
@@ -189,25 +202,42 @@ public struct QuotaWakeCLIContext {
         for provider in providers where provider.enabled && provider.cliStatus != CLIResolutionStatus.found.rawValue {
             problems.append("\(provider.provider): \(provider.cliStatus)")
         }
-        if !providers.contains(where: { $0.enabled }) { problems.append("no provider is enabled; run 'quotawake setup'") }
+        let profiles = try ProfileStore(paths: paths).load()
+        let sources = try GatewaySourceStore(paths: paths).load()
+        do { try ProfileStore(paths: paths).validateOwnership(settings: settings) }
+        catch { problems.append(String(describing: error)) }
+        if !providers.contains(where: { $0.enabled }) && profiles.isEmpty && sources.isEmpty { problems.append("no account source is configured; run 'quotawake setup'") }
+        for profile in profiles {
+            let result = detector.resolve(tool: profile.tool, manualPath: profile.executablePath)
+            if result.status != .found { problems.append("profile \(profile.id): CLI \(result.status.rawValue)") }
+        }
+        for source in sources {
+            if !GatewayCredential.isConfigured(source) { problems.append("source \(source.id): management credential unavailable; use its protected key file for service access") }
+            if source.keyEnvironment != nil && settings.background.launchAtLoginEnabled { problems.append("source \(source.id): terminal environment is not passed into the installed service; use an existing protected key-file reference for background observation") }
+            let cache = try? GatewayCache(paths: paths).load(source.id)
+            if cache?.instanceID != source.instanceID || cache?.state != "observed" || cache?.observedAt.map({ now().timeIntervalSince($0) > 600 }) ?? true {
+                problems.append("source \(source.id): no fresh successful observation; run source refresh \(source.id)")
+            }
+        }
         let configurationReady = problems.isEmpty
+        let hasAutomaticCLI = providers.contains(where: { $0.enabled }) || profiles.contains(where: { $0.mode == .automatic })
         let service = (try? serviceStatus().state.rawValue) ?? "unknown"
         if !settings.background.launchAtLoginEnabled { problems.append("background readiness is off; run 'quotawake service install'") }
         if service != "running" { problems.append("background service is \(service); run 'quotawake service status' or 'quotawake service start'") }
-        if settings.readiness.paused { problems.append("automatic readiness is paused; set readiness.paused false to resume") }
+        if settings.readiness.paused && hasAutomaticCLI { problems.append("automatic readiness is paused; set readiness.paused false to resume") }
         let activity: String
         switch activityStatus() {
         case .active: activity = "active"
         case .idle: activity = "idle"
         case .activityUnavailable:
             activity = "unavailable"
-            if settings.readiness.activeOnly { problems.append("user activity cannot be checked; automatic sends remain blocked") }
+            if settings.readiness.activeOnly && hasAutomaticCLI { problems.append("user activity cannot be checked; automatic sends remain blocked") }
         case .suppressedPowerState:
             activity = "suppressed"
-            problems.append("power state currently suppresses automatic sends")
+            if hasAutomaticCLI { problems.append("power state currently suppresses automatic sends") }
         }
         #if os(Windows)
-        if settings.readiness.activeOnly {
+        if settings.readiness.activeOnly && hasAutomaticCLI {
             problems.append("automatic active-only sends are fail-closed on Windows in this preview")
         }
         #endif
@@ -254,7 +284,7 @@ public struct QuotaWakeCLIContext {
     }
 
     public func makePoller() -> QuotaReadinessPoller {
-        let runner = ToolRunner(logStore: logStore)
+        let runner = ToolRunner(logStore: logStore, executionEnvironment: executionEnvironment)
         return QuotaReadinessPoller(
             paths: paths,
             settingsStore: settingsStore,
@@ -266,11 +296,22 @@ public struct QuotaWakeCLIContext {
                     detector.resolve(tool: tool, manualPath: settings.tools[tool].manualPath)
                 }
             },
-            runner: runner
+            runner: runner,
+            quotaObserverProvider: { command, paths in
+                guard command.status == .found, let binary = command.executableURL else { return nil }
+                let environment = ProcessInfo.processInfo.environment.merging(executionEnvironment) { _, right in right }
+                switch command.tool {
+                case .claude: return ClaudeQuotaAdapter(executableURL: binary, runDirectory: paths.runDirectory, parentEnvironment: environment)
+                case .codex: return CodexQuotaAdapter(executableURL: binary, runDirectory: paths.runDirectory, parentEnvironment: environment)
+                }
+            }
         )
     }
 
     public func updateConfiguration(key: String, value: String) throws -> AppSettings {
+        let lock = ProcessFileLock(file: paths.applicationSupportDirectory.appendingPathComponent("profiles.lock"))
+        guard try lock.acquire() else { throw AccountConfigurationError.invalid("profile operation is busy; retry configuration change") }
+        defer { lock.release() }
         var settings = try settingsStore.load()
         switch key {
         case "prompt":
@@ -305,6 +346,7 @@ public struct QuotaWakeCLIContext {
         default:
             throw QuotaWakeCLIError.invalidConfiguration("unknown config key '\(key)'")
         }
+        try ProfileStore(paths: paths).validateOwnership(settings: settings)
         try settingsStore.save(settings)
         return settings
     }

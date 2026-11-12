@@ -29,3 +29,11 @@ an honest preview and cannot install an unverified automatic service.
 No manual changes to `version.env` or public release assets are needed to review
 a feature branch. Packaging is `./Scripts/package_cli.sh release` (or the
 Windows preview script). Publishing and signing are separate release operations.
+
+## Account sources and terminal flows
+
+See [ACCOUNTS.md](docs/ACCOUNTS.md) for the implemented profile, local gateway, ownership,
+interactive setup and terminal dashboard contracts. Profiles and gateway sources
+are separate namespaces; only official CLI contexts participate in QuotaWake
+automatic readiness. Gateway adapters perform passive management reads and an
+explicit, usage-acknowledged CLIProxy verification.

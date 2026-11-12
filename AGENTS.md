@@ -38,15 +38,14 @@ macOS app is historical; the owner excluded it from new product scope on 2026-11
   their native-platform build and smoke gates pass.
 - The existing 0.0.1 signed DMG is historical. New releases have no app/DMG target.
 - Version strings use SemVer `MAJOR.MINOR.PATCH` form, for example `0.0.0`.
-  Keep `version.env`, CLI version output, app bundle metadata, release tags,
-  archives, and DMG filenames in sync.
+  Keep `version.env`, CLI version output, release tags and CLI archives in sync.
 - Do not publish raw `.app` bundles, debug builds, private logs, env dumps,
   secrets, updater-only assets, or helper staging files as user downloads.
 - Updates use an explicitly supplied local CLI binary with rollback. Do not fetch
   or execute remote code silently, and do not add a GUI updater.
 - Public release candidates must pass Developer ID signing, Apple notarization,
   platform trust validation, SHA-256 checksum and clean-runtime checks before upload.
-- Keep detailed signing, notarization, and DMG execution steps in `RELEASE.md`;
+- Keep detailed CLI signing, notarization and packaging steps in `RELEASE.md`;
   do not duplicate the full process here.
 
 ## Removed Wake Helper Scope

@@ -340,18 +340,21 @@ public final class ToolRunner {
     private let logStore: RunLogStore
     private let overlapGuard: OverlapGuard
     private let commandTemplate: CLICommandTemplate
+    private let executionEnvironment: [String: String]
     private let logLock = NSLock()
 
     public init(
         executor: CLIExecutor = CLIExecutor(),
         logStore: RunLogStore = RunLogStore(),
         overlapGuard: OverlapGuard = OverlapGuard(),
-        commandTemplate: CLICommandTemplate = CLICommandTemplate()
+        commandTemplate: CLICommandTemplate = CLICommandTemplate(),
+        executionEnvironment: [String: String] = [:]
     ) {
         self.executor = executor
         self.logStore = logStore
         self.overlapGuard = overlapGuard
         self.commandTemplate = commandTemplate
+        self.executionEnvironment = executionEnvironment
     }
 
     public func run(_ request: ToolRunRequest) throws -> RunLogEntry {
@@ -417,7 +420,7 @@ public final class ToolRunner {
             tool: command.tool,
             executableURL: executableURL,
             arguments: arguments,
-            environment: ["PATH": command.childPATH],
+            environment: executionEnvironment.merging(["PATH": command.childPATH]) { _, right in right },
             runDirectory: request.runDirectory,
             timeoutSeconds: request.timeoutSeconds,
             prompt: request.prompt,
