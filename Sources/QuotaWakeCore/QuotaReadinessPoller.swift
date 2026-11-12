@@ -43,6 +43,7 @@ public final class QuotaReadinessPoller {
     private let failureRetryIntervalSeconds: TimeInterval
     private let lock = NSCondition()
     private var workRunning = false
+    private let processLock: ProcessFileLock
 
     public init(
         paths: QuotaWakePaths = QuotaWakePaths(),
@@ -72,12 +73,15 @@ public final class QuotaReadinessPoller {
         self.now = now
         self.minimumObserveIntervalSeconds = minimumObserveIntervalSeconds
         self.failureRetryIntervalSeconds = failureRetryIntervalSeconds
+        self.processLock = ProcessFileLock(file: paths.applicationSupportDirectory.appendingPathComponent("operations.lock"))
     }
 
     @discardableResult
     public func sendNow(provider: ToolKind? = nil) throws -> [RunLogEntry] {
         beginExclusiveWorkBlocking()
         defer { endExclusiveWork() }
+        guard try processLock.acquire() else { throw CocoaError(.fileLocking) }
+        defer { processLock.release() }
 
         let settings = try settingsStore.load()
         let commands = commandsProvider()
@@ -115,6 +119,8 @@ public final class QuotaReadinessPoller {
     public func tick() throws {
         beginExclusiveWorkBlocking()
         defer { endExclusiveWork() }
+        guard try processLock.acquire() else { return }
+        defer { processLock.release() }
 
         let settings = try settingsStore.load()
         guard settings.firstRunCompleted else {
@@ -244,6 +250,8 @@ public final class QuotaReadinessPoller {
             return false
         }
         defer { endExclusiveWork() }
+        guard try processLock.acquire() else { return false }
+        defer { processLock.release() }
 
         let settings = try settingsStore.load()
         let commands = commandsProvider()
@@ -275,6 +283,8 @@ public final class QuotaReadinessPoller {
             return
         }
         defer { endExclusiveWork() }
+        guard try processLock.acquire() else { return }
+        defer { processLock.release() }
 
         let settings = try settingsStore.load()
         guard settings.firstRunCompleted else {

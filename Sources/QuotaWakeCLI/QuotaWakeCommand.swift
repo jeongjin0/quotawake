@@ -10,6 +10,10 @@ public struct QuotaWakeCommand: ParsableCommand {
         discussion: "QuotaWake observes local usage-window signals and invokes only installed official CLIs. It does not call provider HTTP APIs.",
         version: QuotaWakeCore.currentVersion,
         subcommands: [
+            Install.self,
+            Upgrade.self,
+            Rollback.self,
+            Uninstall.self,
             Setup.self,
             Doctor.self,
             Status.self,
@@ -179,7 +183,7 @@ public struct Send: ParsableCommand {
 
 public struct Daemon: ParsableCommand {
     public static let configuration = CommandConfiguration(
-        abstract: "Run the reset-aware scheduler in the foreground."
+        abstract: "Run in this terminal. Use 'service install' to continue after closing it."
     )
 
     @Option(help: "Polling interval in seconds.")
@@ -212,6 +216,9 @@ public struct Daemon: ParsableCommand {
 
         let poller = context.makePoller()
         repeat {
+            guard !PlatformServiceManager.legacyAppRunning(paths: context.paths) else {
+                throw QuotaWakeCLIError.invalidConfiguration("legacy Mac app is running; stop one scheduler before continuing")
+            }
             try poller.tick()
             try poller.observeIfStale(maxAgeSeconds: 55)
             if !once {
@@ -424,6 +431,7 @@ private func printStatus(_ snapshot: QuotaWakeStatusSnapshot) {
     print("QuotaWake \(snapshot.version)")
     print("Setup: \(snapshot.setupComplete ? "complete" : "required")")
     print("Background: \(snapshot.backgroundReadinessEnabled ? "enabled" : "disabled")\(snapshot.paused ? " (paused)" : "")")
+    print("Service: \(snapshot.serviceState)")
     print("Activity: \(snapshot.activityMode)")
     for provider in snapshot.providers {
         printProvider(provider)
@@ -451,6 +459,8 @@ private func printService(_ snapshot: BackgroundServiceSnapshot, json: Bool) {
         print(encoded)
     } else {
         print("Service: \(snapshot.state.rawValue) (\(snapshot.platform))")
+        if let pid = snapshot.pid { print("  PID: \(pid)") }
+        if let detail = snapshot.detail { print("  \(detail)") }
         if let path = snapshot.definitionPath {
             print("  \(path)")
         }

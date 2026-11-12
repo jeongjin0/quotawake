@@ -2,7 +2,7 @@
 
 import PackageDescription
 
-var products: [Product] = [
+let products: [Product] = [
     .library(
         name: "QuotaWakeCore",
         targets: ["QuotaWakeCore"]
@@ -13,7 +13,7 @@ var products: [Product] = [
     )
 ]
 
-var targets: [Target] = [
+let targets: [Target] = [
     .target(
         name: "QuotaWakeCore"
     ),
@@ -33,22 +33,6 @@ var targets: [Target] = [
         dependencies: ["QuotaWakeCLI", "QuotaWakeCore"]
     )
 ]
-
-#if os(macOS)
-products.append(
-    .executable(
-        name: "QuotaWakeMac",
-        targets: ["QuotaWakeMac"]
-    )
-)
-targets.append(
-    .executableTarget(
-        name: "QuotaWakeMac",
-        dependencies: ["QuotaWakeCore"],
-        path: "Sources/QuotaWake"
-    )
-)
-#endif
 
 let package = Package(
     name: "QuotaWake",

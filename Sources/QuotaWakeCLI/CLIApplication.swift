@@ -58,10 +58,15 @@ public struct QuotaWakeStatusSnapshot: Codable, Equatable {
     public let activityMode: String
     public let configPath: String
     public let providers: [ProviderSnapshot]
+    public let serviceState: String
 }
 
 public struct DoctorSnapshot: Codable, Equatable {
     public let ready: Bool
+    public let configurationReady: Bool
+    public let serviceState: String
+    public let activityState: String
+    public let authentication: String
     public let configDirectory: String
     public let providers: [ProviderSnapshot]
     public let problems: [String]
@@ -82,11 +87,15 @@ public struct QuotaWakeCLIContext {
     public let quotaStateStore: QuotaWindowStateStore
     public let detector: CLIPathDetector
     public let now: () -> Date
+    public let serviceStatus: () throws -> BackgroundServiceSnapshot
+    public let activityStatus: () -> ActivityGateResult
 
     public init(
         paths: QuotaWakePaths = QuotaWakePaths(),
         detector: CLIPathDetector = CLIPathDetector(),
-        now: @escaping () -> Date = Date.init
+        now: @escaping () -> Date = Date.init,
+        serviceStatus: (() throws -> BackgroundServiceSnapshot)? = nil,
+        activityStatus: @escaping () -> ActivityGateResult = { ActivityGate().evaluate() }
     ) {
         self.paths = paths
         self.settingsStore = SettingsStore(paths: paths)
@@ -94,6 +103,8 @@ public struct QuotaWakeCLIContext {
         self.quotaStateStore = QuotaWindowStateStore(paths: paths)
         self.detector = detector
         self.now = now
+        self.serviceStatus = serviceStatus ?? { try PlatformServiceManager(paths: paths).status() }
+        self.activityStatus = activityStatus
     }
 
     public func parseProvider(_ raw: String?) throws -> ToolKind? {
@@ -161,7 +172,8 @@ public struct QuotaWakeCLIContext {
             paused: settings.readiness.paused,
             activityMode: settings.readiness.activeOnly ? "active-only" : "always",
             configPath: paths.settingsFile.path,
-            providers: providers
+            providers: providers,
+            serviceState: (try? serviceStatus().state.rawValue) ?? "unknown"
         )
     }
 
@@ -177,6 +189,23 @@ public struct QuotaWakeCLIContext {
         for provider in providers where provider.enabled && provider.cliStatus != CLIResolutionStatus.found.rawValue {
             problems.append("\(provider.provider): \(provider.cliStatus)")
         }
+        if !providers.contains(where: { $0.enabled }) { problems.append("no provider is enabled; run 'quotawake setup'") }
+        let configurationReady = problems.isEmpty
+        let service = (try? serviceStatus().state.rawValue) ?? "unknown"
+        if !settings.background.launchAtLoginEnabled { problems.append("background readiness is off; run 'quotawake service install'") }
+        if service != "running" { problems.append("background service is \(service); run 'quotawake service status' or 'quotawake service start'") }
+        if settings.readiness.paused { problems.append("automatic readiness is paused; set readiness.paused false to resume") }
+        let activity: String
+        switch activityStatus() {
+        case .active: activity = "active"
+        case .idle: activity = "idle"
+        case .activityUnavailable:
+            activity = "unavailable"
+            if settings.readiness.activeOnly { problems.append("user activity cannot be checked; automatic sends remain blocked") }
+        case .suppressedPowerState:
+            activity = "suppressed"
+            problems.append("power state currently suppresses automatic sends")
+        }
         #if os(Windows)
         if settings.readiness.activeOnly {
             problems.append("automatic active-only sends are fail-closed on Windows in this preview")
@@ -184,6 +213,10 @@ public struct QuotaWakeCLIContext {
         #endif
         return DoctorSnapshot(
             ready: problems.isEmpty,
+            configurationReady: configurationReady,
+            serviceState: service,
+            activityState: activity,
+            authentication: "not_checked",
             configDirectory: paths.applicationSupportDirectory.path,
             providers: providers,
             problems: problems
@@ -250,13 +283,13 @@ public struct QuotaWakeCLIContext {
         case "readiness.active-only":
             settings.readiness.activeOnly = try parseBoolean(value)
         case "readiness.idle-seconds":
-            guard let seconds = Int(value), seconds >= 0 else {
-                throw QuotaWakeCLIError.invalidConfiguration("idle seconds must be a non-negative integer")
+            guard let seconds = Int(value), (0...86_400).contains(seconds) else {
+                throw QuotaWakeCLIError.invalidConfiguration("idle seconds must be an integer from 0 to 86400")
             }
             settings.readiness.idleThresholdSeconds = seconds
         case "readiness.cooldown-minutes":
-            guard let minutes = Int(value), minutes >= 0 else {
-                throw QuotaWakeCLIError.invalidConfiguration("cooldown minutes must be a non-negative integer")
+            guard let minutes = Int(value), (0...10_080).contains(minutes) else {
+                throw QuotaWakeCLIError.invalidConfiguration("cooldown minutes must be an integer from 0 to 10080")
             }
             settings.readiness.minimumSendCooldownMinutes = minutes
         case "background.enabled":
