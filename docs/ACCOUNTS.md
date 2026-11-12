@@ -43,16 +43,20 @@ existing management credential as a reference; never pass a token literal in a
 command or URL. QuotaWake does not create, export or import provider credentials.
 
 ```sh
-quotawake source add pool --kind opencodex --endpoint http://127.0.0.1:3434 \
+quotawake source add pool --kind opencodex \
   --key-file /absolute/path/to/existing-private-management-key
-quotawake source add proxy --kind cliproxy --endpoint http://127.0.0.1:8317 \
+quotawake source add proxy --kind cliproxy \
   --key-env CLIPROXY_MANAGEMENT_KEY
 quotawake source list
 quotawake source refresh pool
 quotawake accounts --json
 ```
 
-Ports above are examples: use your actual local management listener. A key file
+Omitting `--endpoint` uses `http://127.0.0.1:10100` for OpenCodex and
+`http://127.0.0.1:8317` for CLIProxy. Set it explicitly for a custom listener.
+Defaults follow the upstream [OpenCodex server configuration](https://github.com/lidge-jun/opencodex/blob/v2.100.2/docs-site/src/content/docs/reference/configuration/server.md)
+and [CLIProxy example configuration](https://github.com/router-for-me/CLIProxyAPI/blob/v8.0.67/config.example.yaml).
+These are defaults, not automatic gateway or key discovery. A key file
 must already exist, belong to your OS user, be a regular file with mode 0600 (or
 stricter), and contain one management token. Use a protected key file for login
 service access: terminal environment references are intentionally not copied
@@ -107,6 +111,7 @@ identity; an old selector cache cannot be reused for the replacement.
 
 ```sh
 quotawake setup --interactive  # review default account selection; save/cancel
+quotawake setup --sources-only --json  # registered profiles/gateways; default accounts off
 quotawake tui                  # overview → account detail → back
 quotawake tui --once            # one printable overview, no input required
 ```
@@ -118,3 +123,5 @@ service or send inference. In the dashboard: `open <id>`, `settings`, `pause`,
 or discard. Named-profile detail can change its mode with a save confirmation.
 CLIProxy detail requires typing `VERIFY` before inference. EOF closes the dashboard.
 Closing the dashboard does not stop a separately installed service.
+
+For noninteractive installation and completion checks, see [AGENT-SETUP.md](AGENT-SETUP.md).

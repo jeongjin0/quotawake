@@ -93,15 +93,15 @@ public struct SourceAdd: ParsableCommand {
     public static let configuration = CommandConfiguration(commandName: "add", abstract: "Register a loopback management origin and a key reference. Does not connect yet.")
     @Argument var id: String
     @Option var kind: String
-    @Option var endpoint: String
+    @Option(help: "Management origin. Default: OpenCodex http://127.0.0.1:10100; CLIProxy http://127.0.0.1:8317.") var endpoint: String?
     @Option(help: "Name of an environment variable holding the management token; not the token itself.") var keyEnv: String?
     @Option(help: "Existing absolute private key file, usable by the service after terminal exit.") var keyFile: String?
     public init() {}
     public func run() throws {
         guard let kind = GatewayKind(rawValue: kind) else { throw ValidationError("kind must be opencodex or cliproxy") }
-        let source = GatewaySource(id: id, kind: kind, endpoint: endpoint, keyEnvironment: keyEnv, keyFile: keyFile)
+        let source = GatewaySource(id: id, kind: kind, endpoint: endpoint ?? kind.defaultEndpoint, keyEnvironment: keyEnv, keyFile: keyFile)
         try GatewaySourceStore(paths: QuotaWakePaths()).add(source)
-        print("Source \(id) registered. Run source refresh \(id). \(keyEnv != nil ? "Environment references may be unavailable to a login service; use an existing protected key file for background observation." : "")")
+        print("Source \(id) registered at \(source.endpoint). Run source refresh \(id). \(keyEnv != nil ? "Environment references may be unavailable to a login service; use an existing protected key file for background observation." : "")")
     }
 }
 public struct SourceList: ParsableCommand {

@@ -5,7 +5,15 @@ import Darwin
 import Glibc
 #endif
 
-public enum GatewayKind: String, Codable, CaseIterable { case opencodex, cliproxy }
+public enum GatewayKind: String, Codable, CaseIterable {
+    case opencodex, cliproxy
+    public var defaultEndpoint: String {
+        switch self {
+        case .opencodex: return "http://127.0.0.1:10100"
+        case .cliproxy: return "http://127.0.0.1:8317"
+        }
+    }
+}
 public struct GatewaySource: Codable, Equatable, Identifiable {
     public let id: String
     public let kind: GatewayKind

@@ -54,19 +54,28 @@ public struct Setup: ParsableCommand {
     @Flag(help: "Review account selection interactively before saving. EOF cancels.")
     var interactive = false
 
+    @Flag(help: "Use registered profiles/gateways only; disable the default Claude and Codex accounts. Does not prompt or change profile modes.")
+    var sourcesOnly = false
+
     @Flag(help: "Print machine-readable JSON.")
     var json = false
 
     public init() {}
 
+    public func validate() throws {
+        if sourcesOnly && providers != nil { throw ValidationError("--sources-only cannot be combined with --providers") }
+        if interactive && (json || providers != nil || enableBackground || sourcesOnly) {
+            throw ValidationError("--interactive cannot be combined with --json, --providers, --enable-background or --sources-only")
+        }
+    }
+
     public func run() throws {
         let context = QuotaWakeCLIContext()
         if interactive {
-            guard !json, providers == nil, !enableBackground else { throw ValidationError("--interactive cannot be combined with --json, --providers or --enable-background") }
             try interactiveSetup(context, claudePath: claudePath, codexPath: codexPath)
             return
         }
-        let selected = try providers.map { try parseProviderSet($0, context: context) }
+        let selected = sourcesOnly ? Set<ToolKind>() : try providers.map { try parseProviderSet($0, context: context) }
         let snapshot = try context.setup(
             providers: selected,
             claudePath: claudePath,

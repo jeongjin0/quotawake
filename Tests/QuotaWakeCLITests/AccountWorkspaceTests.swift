@@ -33,8 +33,24 @@ final class AccountWorkspaceTests: XCTestCase {
         XCTAssertNoThrow(try QuotaWakeCommand.parseAsRoot(["tui", "--once"]))
         XCTAssertNoThrow(try QuotaWakeCommand.parseAsRoot(["profile", "add", "work", "--tool", "claude", "--config-dir", "/tmp/work"]))
         XCTAssertNoThrow(try QuotaWakeCommand.parseAsRoot(["source", "add", "pool", "--kind", "opencodex", "--endpoint", "http://localhost:3456", "--key-env", "OCX_ADMIN_KEY"]))
+        XCTAssertNoThrow(try QuotaWakeCommand.parseAsRoot(["source", "add", "pool", "--kind", "opencodex", "--key-env", "OCX_ADMIN_KEY"]))
         XCTAssertNoThrow(try QuotaWakeCommand.parseAsRoot(["source", "verify", "pool", "a-test", "--confirm-usage"]))
         XCTAssertNoThrow(try QuotaWakeCommand.parseAsRoot(["setup", "--interactive"]))
+    }
+    func testGatewayOnlySetupRequiresSourceAndDisablesDefaultAccounts() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("QuotaWakeSourceSetup-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let paths = QuotaWakePaths(applicationSupportDirectory: root)
+        let context = QuotaWakeCLIContext(paths: paths, detector: CLIPathDetector(homeDirectory: root, commonBinDirectories: [], environment: [:]))
+        XCTAssertThrowsError(try context.setup(providers: []))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: paths.settingsFile.path))
+        try GatewaySourceStore(paths: paths).add(GatewaySource(id: "pool", kind: .opencodex, endpoint: GatewayKind.opencodex.defaultEndpoint, keyEnvironment: "FIXTURE_KEY"))
+        let result = try context.setup(providers: [])
+        XCTAssertTrue(result.setupComplete)
+        XCTAssertTrue(result.providers.allSatisfy { !$0.enabled })
+        XCTAssertFalse(result.backgroundReadinessEnabled)
+        XCTAssertThrowsError(try Setup.parse(["--sources-only", "--providers", "claude"]))
+        XCTAssertThrowsError(try Setup.parse(["--sources-only", "--interactive"]))
     }
     func testObserverOnlyDoctorDoesNotRequireActivityButNeedsFreshSource() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("QuotaWakeObserver-\(UUID().uuidString)")

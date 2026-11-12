@@ -13,6 +13,13 @@ The signed 0.0.1 Mac app remains in GitHub release history for existing users.
 > Public signed CLI packages and Windows automatic service support are not ready.
 > Build the source below. No install command silently downloads or executes remote code.
 
+[Install](#install-once) · [OpenCodex-only setup](#opencodex-only-setup) · [For agents](#for-agents)
+
+> This guide describes the CLI-only review branch. Until it is merged, use
+> `git clone --branch codex/quotawake-account-sources https://github.com/jeongjin0/quotawake.git`
+> to try this preview. The default branch and historical app release do not yet
+> contain all of these commands.
+
 ## Install once
 
 Requires Swift 5.9+ and a supported macOS or Linux environment. For local provider
@@ -93,6 +100,42 @@ OpenCodex connections observe the existing pool and delegate activation to it.
 CLIProxy connections observe metadata; inference verification requires an explicit
 usage acknowledgement. Unknown quotas stay unknown. See [account/source guide](docs/ACCOUNTS.md)
 for management-key references, ownership, save/cancel and recovery flows.
+
+## OpenCodex-only setup
+
+After installing the CLI, keep OpenCodex running and register its existing
+management-key file. The default origin is **http://127.0.0.1:10100**, so its
+address can be omitted:
+
+```sh
+"$HOME/.local/bin/quotawake" source add pool --kind opencodex \
+  --key-file /absolute/path/to/existing-private-management-key
+"$HOME/.local/bin/quotawake" source refresh pool --json
+"$HOME/.local/bin/quotawake" setup --sources-only --json
+"$HOME/.local/bin/quotawake" service install --json
+"$HOME/.local/bin/quotawake" accounts
+"$HOME/.local/bin/quotawake" tui
+```
+
+The key-file path is an example: use the existing private file that belongs to
+your OS user, with mode 0600 or stricter. It is a management credential, not a
+provider API key. For a custom listener, pass `--endpoint` explicitly. CLIProxy's
+default is **http://127.0.0.1:8317** with `--kind cliproxy`.
+
+`setup --sources-only` uses registered profiles/gateways and disables the two
+default official-CLI accounts. Existing profile modes stay unchanged. Once the
+service is running, it passively rereads gateway accounts about every five
+minutes. OpenCodex still owns activation; QuotaWake does not turn it on or
+schedule another activation loop. The current preview does not automatically
+discover a gateway, its custom port or management credentials.
+
+## For agents
+
+Ask a coding agent to follow [the agent installation guide](docs/AGENT-SETUP.md)
+for your selected source and host. It covers a noninteractive installation,
+OpenCodex-only setup, JSON/exit-code completion checks, service verification,
+maintenance and credential references. It does not use a provider request as an
+installation test. Contributor instructions in `AGENTS.md` serve a different purpose.
 
 ## Update and recover
 
