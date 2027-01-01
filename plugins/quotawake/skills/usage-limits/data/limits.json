@@ -1,0 +1,616 @@
+{
+  "schema_version": "1.0",
+  "name": "Claude Code and Codex usage limits by plan",
+  "description": "5-hour and weekly usage limits that Anthropic and OpenAI publish for each plan. Claude chat and Claude Code share one allowance on paid plans; the Claude Free entry covers Claude chat only. When a provider does not publish an amount, there is no number here. Ranges are OpenAI’s own estimates, not QuotaWake’s.",
+  "homepage": "https://quotawake.com/limits/",
+  "files": {
+    "json": "https://quotawake.com/limits/v1/limits.json",
+    "csv": "https://quotawake.com/limits/v1/limits.csv",
+    "changes_rss": "https://quotawake.com/limits/v1/changes.xml"
+  },
+  "license": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "attribution": "Usage limits data: QuotaWake (https://quotawake.com/limits/), CC BY 4.0",
+  "updated_on": "2027-01-01",
+  "plans": [
+    {
+      "id": "claude-free",
+      "tool": "claude",
+      "provider": "Anthropic",
+      "name": "Free",
+      "covers": "Claude chat",
+      "five_hour": {
+        "status": "applies",
+        "text": "Applies · Amount not published"
+      },
+      "weekly": {
+        "status": "not_published",
+        "text": "Not published"
+      },
+      "fable": {
+        "access": "unavailable",
+        "text": "Unavailable on Free",
+        "source": {
+          "publisher": "Anthropic",
+          "title": "Anthropic’s Fable rules",
+          "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+        }
+      },
+      "source": {
+        "publisher": "Anthropic",
+        "title": "Anthropic Free",
+        "url": "https://support.claude.com/en/articles/8114491-getting-started-with-claude#h_57262af5ae"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "claude-pro",
+      "tool": "claude",
+      "provider": "Anthropic",
+      "name": "Pro",
+      "five_hour": {
+        "status": "applies",
+        "multiple_of": "claude-pro",
+        "multiple": 1,
+        "text": "Applies · Amount not published"
+      },
+      "weekly": {
+        "status": "applies",
+        "multiple_of": "claude-pro",
+        "multiple": 1,
+        "text": "Applies · Amount not published"
+      },
+      "fable": {
+        "access": "usage_credits",
+        "text": "Usage credits from the first request",
+        "source": {
+          "publisher": "Anthropic",
+          "title": "Anthropic’s Fable rules",
+          "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+        }
+      },
+      "source": {
+        "publisher": "Anthropic",
+        "title": "Anthropic Pro",
+        "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "claude-max",
+      "tool": "claude",
+      "provider": "Anthropic",
+      "name": "Max",
+      "former_name": "Max 5×",
+      "five_hour": {
+        "status": "applies",
+        "multiple_of": "claude-pro",
+        "multiple": 5,
+        "text": "5× Pro"
+      },
+      "weekly": {
+        "status": "applies",
+        "multiple_of": "claude-pro",
+        "multiple": 5,
+        "text": "5× Pro"
+      },
+      "fable": {
+        "access": "included",
+        "max_share_of_weekly": 0.5,
+        "text": "Up to 50% of the shared weekly allowance",
+        "source": {
+          "publisher": "Anthropic",
+          "title": "Anthropic’s Fable rules",
+          "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+        }
+      },
+      "source": {
+        "publisher": "Anthropic",
+        "title": "Anthropic Max",
+        "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "claude-ultra",
+      "tool": "claude",
+      "provider": "Anthropic",
+      "name": "Ultra",
+      "former_name": "Max 20×",
+      "five_hour": {
+        "status": "none_when_verified",
+        "text": "None for verified accounts"
+      },
+      "weekly": {
+        "status": "applies",
+        "multiple_of": "claude-pro",
+        "multiple": 10,
+        "text": "10× Pro"
+      },
+      "fable": {
+        "access": "included",
+        "max_share_of_weekly": 0.5,
+        "text": "Up to 50% of the shared weekly allowance",
+        "source": {
+          "publisher": "Anthropic",
+          "title": "Anthropic’s Fable rules",
+          "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+        }
+      },
+      "source": {
+        "publisher": "Anthropic",
+        "title": "Anthropic Ultra",
+        "url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "claude-team-standard",
+      "tool": "claude",
+      "provider": "Anthropic",
+      "name": "Team Standard",
+      "five_hour": {
+        "status": "applies",
+        "multiple_of": "claude-pro",
+        "multiple": 1.25,
+        "text": "1.25× Pro per seat"
+      },
+      "weekly": {
+        "status": "applies",
+        "text": "Applies · Amount not published"
+      },
+      "fable": {
+        "access": "usage_credits",
+        "text": "Usage credits from the first request",
+        "source": {
+          "publisher": "Anthropic",
+          "title": "Anthropic’s Fable rules",
+          "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+        }
+      },
+      "source": {
+        "publisher": "Anthropic",
+        "title": "Anthropic Team",
+        "url": "https://support.claude.com/en/articles/9266767-what-is-the-team-plan"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "claude-team-premium",
+      "tool": "claude",
+      "provider": "Anthropic",
+      "name": "Team Premium",
+      "five_hour": {
+        "status": "applies",
+        "multiple_of": "claude-pro",
+        "multiple": 6.25,
+        "text": "6.25× Pro per seat"
+      },
+      "weekly": {
+        "status": "applies",
+        "text": "Applies · Amount not published"
+      },
+      "fable": {
+        "access": "included",
+        "max_share_of_weekly": 0.5,
+        "text": "Up to 50% of the shared weekly allowance",
+        "source": {
+          "publisher": "Anthropic",
+          "title": "Anthropic’s Fable rules",
+          "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+        }
+      },
+      "source": {
+        "publisher": "Anthropic",
+        "title": "Anthropic Team",
+        "url": "https://support.claude.com/en/articles/9266767-what-is-the-team-plan"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-free",
+      "tool": "codex",
+      "provider": "OpenAI",
+      "name": "Free",
+      "five_hour": {
+        "status": "not_published",
+        "text": "Not published"
+      },
+      "weekly": {
+        "status": "not_published",
+        "text": "Not published"
+      },
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI pricing",
+        "url": "https://learn.chatgpt.com/docs/pricing"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-go",
+      "tool": "codex",
+      "provider": "OpenAI",
+      "name": "Go",
+      "five_hour": {
+        "status": "not_published",
+        "text": "Not published"
+      },
+      "weekly": {
+        "status": "not_published",
+        "text": "Not published"
+      },
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI pricing",
+        "url": "https://learn.chatgpt.com/docs/pricing"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-plus",
+      "tool": "codex",
+      "provider": "OpenAI",
+      "name": "Plus",
+      "five_hour": {
+        "status": "applies",
+        "text": "See model estimates"
+      },
+      "weekly": {
+        "status": "applies",
+        "text": "Applies · Amount not published"
+      },
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI usage windows",
+        "url": "https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-chatgpt-and-codex"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-pro-100",
+      "tool": "codex",
+      "provider": "OpenAI",
+      "name": "Pro 100",
+      "five_hour": {
+        "status": "none",
+        "text": "No 5-hour limit"
+      },
+      "weekly": {
+        "status": "applies",
+        "text": "Lowest Pro tier · Amount not published"
+      },
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI Pro tiers",
+        "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-pro-200",
+      "tool": "codex",
+      "provider": "OpenAI",
+      "name": "Pro 200",
+      "five_hour": {
+        "status": "none",
+        "text": "No 5-hour limit"
+      },
+      "weekly": {
+        "status": "applies",
+        "text": "More than Pro 100 · Amount not published",
+        "more_than": [
+          "codex-pro-100"
+        ]
+      },
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI Pro tiers",
+        "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-pro-500",
+      "tool": "codex",
+      "provider": "OpenAI",
+      "name": "Pro 500",
+      "five_hour": {
+        "status": "none",
+        "text": "No 5-hour limit"
+      },
+      "weekly": {
+        "status": "applies",
+        "text": "Highest Pro tier · Amount not published",
+        "more_than": [
+          "codex-pro-100",
+          "codex-pro-200"
+        ]
+      },
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI Pro tiers",
+        "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-business-standard",
+      "tool": "codex",
+      "provider": "OpenAI",
+      "name": "Business Standard",
+      "five_hour": {
+        "status": "applies",
+        "text": "See model estimates"
+      },
+      "weekly": {
+        "status": "applies",
+        "text": "Applies · Amount not published"
+      },
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI Business",
+        "url": "https://help.openai.com/en/articles/12003714-chatgpt-business-models-limits"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-business-premium",
+      "tool": "codex",
+      "provider": "OpenAI",
+      "name": "Business Premium",
+      "five_hour": {
+        "status": "none",
+        "text": "No 5-hour limit"
+      },
+      "weekly": {
+        "status": "applies",
+        "text": "More than Business Standard · Amount not published",
+        "more_than": [
+          "codex-business-standard"
+        ]
+      },
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI Business",
+        "url": "https://help.openai.com/en/articles/12003714-chatgpt-business-models-limits"
+      },
+      "checked_on": "2026-12-30"
+    }
+  ],
+  "model_estimates": [
+    {
+      "id": "codex-5h-gpt-6.3-astra",
+      "tool": "codex",
+      "model": "GPT-6.3 Astra",
+      "plans": [
+        "codex-plus",
+        "codex-business-standard"
+      ],
+      "window": "five_hour",
+      "unit": "local_messages",
+      "min": 18,
+      "max": 150,
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI pricing",
+        "url": "https://learn.chatgpt.com/docs/pricing"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-5h-gpt-6.2-astra",
+      "tool": "codex",
+      "model": "GPT-6.2 Astra",
+      "plans": [
+        "codex-plus",
+        "codex-business-standard"
+      ],
+      "window": "five_hour",
+      "unit": "local_messages",
+      "min": 6,
+      "max": 50,
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI pricing",
+        "url": "https://learn.chatgpt.com/docs/pricing"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-5h-gpt-6.2-sol",
+      "tool": "codex",
+      "model": "GPT-6.2 Sol",
+      "plans": [
+        "codex-plus",
+        "codex-business-standard"
+      ],
+      "window": "five_hour",
+      "unit": "local_messages",
+      "min": 17,
+      "max": 180,
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI pricing",
+        "url": "https://learn.chatgpt.com/docs/pricing"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-5h-gpt-6-astra",
+      "tool": "codex",
+      "model": "GPT-6 Astra",
+      "plans": [
+        "codex-plus",
+        "codex-business-standard"
+      ],
+      "window": "five_hour",
+      "unit": "local_messages",
+      "min": 5,
+      "max": 45,
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI pricing",
+        "url": "https://learn.chatgpt.com/docs/pricing"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-5h-gpt-6.1-sol",
+      "tool": "codex",
+      "model": "GPT-6.1 Sol",
+      "plans": [
+        "codex-plus",
+        "codex-business-standard"
+      ],
+      "window": "five_hour",
+      "unit": "local_messages",
+      "min": 15,
+      "max": 160,
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI pricing",
+        "url": "https://learn.chatgpt.com/docs/pricing"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-5h-gpt-6.1-terra",
+      "tool": "codex",
+      "model": "GPT-6.1 Terra",
+      "plans": [
+        "codex-plus",
+        "codex-business-standard"
+      ],
+      "window": "five_hour",
+      "unit": "local_messages",
+      "min": 35,
+      "max": 285,
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI pricing",
+        "url": "https://learn.chatgpt.com/docs/pricing"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-5h-gpt-6-sol",
+      "tool": "codex",
+      "model": "GPT-6 Sol",
+      "plans": [
+        "codex-plus",
+        "codex-business-standard"
+      ],
+      "window": "five_hour",
+      "unit": "local_messages",
+      "min": 15,
+      "max": 150,
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI pricing",
+        "url": "https://learn.chatgpt.com/docs/pricing"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-5h-gpt-6-luna",
+      "tool": "codex",
+      "model": "GPT-6 Luna",
+      "plans": [
+        "codex-plus",
+        "codex-business-standard"
+      ],
+      "window": "five_hour",
+      "unit": "local_messages",
+      "min": 350,
+      "max": 3000,
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI pricing",
+        "url": "https://learn.chatgpt.com/docs/pricing"
+      },
+      "checked_on": "2026-12-30"
+    }
+  ],
+  "changes": [
+    {
+      "id": "chatgpt-codex-shared-usage",
+      "provider": "OpenAI",
+      "date": "2026-12-14",
+      "date_kind": "effective",
+      "added_on": "2027-01-01",
+      "title": "ChatGPT and Codex now share one usage allowance.",
+      "summary": "OpenAI announced this for Plus, Pro and Business on Dec 14 as a gradual rollout. Codex, higher reasoning, advanced models, Voice and image generation all draw on it; text chats on Instant do not. Plus and Business Standard need usage left in both the 5-hour and weekly windows. Pro and Business Premium have a weekly limit only.",
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI’s shared usage limits",
+        "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits"
+      },
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "claude-holiday-2026-half-rate",
+      "provider": "Anthropic",
+      "date": "2026-12-21",
+      "date_kind": "effective",
+      "added_on": "2026-12-30",
+      "title": "Claude holiday offer: eligible usage counts half.",
+      "summary": "From Dec 21 at 11 a.m. PT through Jan 3, 2027 at 4 p.m. PT. This changes how fast included usage is spent, not the size of the plan limit. It does not apply to usage credits or API usage. The separate one-time reset expired Dec 24 at 11:59 p.m. PT.",
+      "ends_at": "2027-01-03T16:00:00-08:00",
+      "ends_text": "Jan 3, 2027 at 4 p.m. PT",
+      "source": {
+        "publisher": "Anthropic",
+        "title": "Anthropic’s holiday terms",
+        "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion"
+      },
+      "checked_on": "2027-01-01"
+    },
+    {
+      "id": "codex-business-2026-new-workspace-double-weekly",
+      "provider": "OpenAI",
+      "date": "2026-12-31",
+      "date_kind": "ends",
+      "added_on": "2026-12-30",
+      "title": "Codex: eligible new Business workspaces get twice the weekly usage.",
+      "summary": "Standard and Premium seats in workspaces created Nov 23–Dec 7, 2026 qualify. Standard’s 5-hour limit still applies; existing and reactivated workspaces keep their usual weekly allowance.",
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI’s Business usage terms",
+        "url": "https://help.openai.com/en/articles/12003714-chatgpt-business-models-limits"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "codex-pro-tier-order",
+      "provider": "OpenAI",
+      "date": "2026-12-30",
+      "date_kind": "checked",
+      "added_on": "2026-12-30",
+      "title": "Codex: Pro plans publish a tier order, not Plus multiples.",
+      "summary": "OpenAI lists Pro 100, 200 and 500 in increasing weekly allowance. They have no 5-hour limit; a fixed weekly quota or upgrade multiplier is not listed. Date shown is when we checked.",
+      "source": {
+        "publisher": "OpenAI",
+        "title": "OpenAI’s Pro tier comparison",
+        "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers"
+      },
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "claude-max-20x-renamed-ultra",
+      "provider": "Anthropic",
+      "date": "2026-12-30",
+      "date_kind": "checked",
+      "added_on": "2026-12-30",
+      "title": "Claude Max 20× is now Ultra.",
+      "summary": "Anthropic lists Ultra at 10× Pro’s weekly usage and no 5-hour limit on verified accounts. Max (formerly Max 5×) is 5× Pro in both windows. Date shown is when we checked.",
+      "source": {
+        "publisher": "Anthropic",
+        "title": "Anthropic’s Ultra plan",
+        "url": "https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan"
+      },
+      "checked_on": "2026-12-30"
+    }
+  ]
+}

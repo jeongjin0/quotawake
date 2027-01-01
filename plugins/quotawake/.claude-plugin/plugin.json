@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "quotawake",
+  "displayName": "QuotaWake Usage Limits & Resets",
+  "version": "1.0.0",
+  "description": "Look up the published 5-hour and weekly limits for your Claude or Codex plan, find the latest announced usage reset with its source, and work out when your own window refreshes.",
+  "author": {
+    "name": "Jeongjin Shin",
+    "email": "hello@quotawake.com",
+    "url": "https://quotawake.com/"
+  },
+  "homepage": "https://quotawake.com/limits/",
+  "documentationUrl": "https://quotawake.com/resets/",
+  "supportUrl": "https://github.com/jeongjin0/quotawake/issues",
+  "privacyPolicyUrl": "https://quotawake.com/privacy/",
+  "repository": "https://github.com/jeongjin0/quotawake",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "keywords": ["usage limits", "usage reset", "5-hour limit", "weekly limit", "claude code", "codex", "rate limits"]
+}
