@@ -69,6 +69,8 @@ Run these from the repository root unless a command says otherwise:
 
 ```bash
 swift test
+python3 -m unittest discover Tests/PluginTests
+./Scripts/refresh_plugin_data.sh
 swift build -c debug --product quotawake
 swift run quotawake --help
 ./Scripts/package_app.sh debug
